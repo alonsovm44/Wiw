@@ -1,0 +1,109 @@
+INTENT: "Wiw, simple CLI tool to remeber things for you. Just tell it what to remember and it will do the rest."
+
+$$ includes{
+   include io library
+   include string library 
+}$$
+
+$$ usage{
+    if argc < 2{
+        print "Usage: wiw [command] [arguments]"
+        print "available cmds: init, append, list, help, delete"
+    }
+
+}$$
+
+$$ init{
+if argv[1]=="init"{
+    if "Wiwfile" already exists in current directory{
+        print "Wiwfile already exists!" 
+    }else {
+        create a file called "Wiwfile" in current directory
+    }
+}
+}$$
+
+$$ append {
+ if argv[1]=="append"{
+    if argc < 3{
+        print "Usage: wiw append [text]"
+    } else {
+        open "Wiwfile" in append mode
+        write argv[2] to "Wiwfile" (ensure to add a new line after the text and number the entry)
+        EXAMPLE: "1. [text] \n 2. [text] \n 3. [text] \n"
+        
+        close "Wiwfile"
+    }
+ }
+}$$
+
+$$ list {
+ if argv[1]=="list"{
+    open "Wiwfile" in read mode
+    while not end of file{
+        read line from "Wiwfile"
+        print line{
+            if line starts with "WORK IN PROGRESS: "{
+                print line in yellow color
+            } else if line starts with "DONE: "{
+                print line in green color
+            } else {
+                print line in default color
+            }
+        }
+    }
+    close "Wiwfile"
+ }
+}$$
+
+$$ help {
+ if argv[1]=="help"{
+    print "Wiw is a simple CLI tool to remember things for you."
+    print "Commands:"
+    print "init - creates a Wiwfile in the current directory"
+    print "append [text] - appends text to the Wiwfile"
+    print "list - lists all the contents of the Wiwfile"
+    print "help - shows this help message"
+ }
+}$$
+
+$$ delete {
+ if argv[1]=="delete"{
+    int numberOfLineToBeDeleted = parseInt(argv[2])
+    remove from "Wiwfile" line number numberOfLineToBeDeleted
+    remove from "Wiwfile" any line that starts with "WORK IN PROGRESS: " + numberOfLineToBeDeleted.text
+    remove from "Wiwfile" any line that starts with "DONE: " + numberOfLineToBeDeleted.text
+    update "Wiwfile" 
+ }
+}$$
+
+$$ workingOn{
+ if argv[1] == "working-on"{
+    if argc < 3{
+        print "Usage: wiw working-on [text]"
+    } else {
+       int currentWorkingOnLineNumber = stoi(argv[2])
+        open "Wiwfile" in write mode
+        append "WORK IN PROGRESS: " + currentWorkingOnLineNumber.text to "Wiwfile"
+    }
+ } 
+}$$
+
+$$ done{
+    if argv[1] == "done"{
+        if argc < 3{
+            print "Usage: wiw done [number]"
+        } else {
+           int currentDoneLineNumber = stoi(argv[2])
+            open "Wiwfile" in write mode
+            append "DONE: " + currentDoneLineNumber.text to "Wiwfile"
+            look for "WORK IN PROGRESS: " + currentDoneLineNumber.text in "Wiwfile" and remove it
+            update "Wiwfile"
+            close "Wiwfile"
+        }
+    }
+}
+
+$$ default {
+    print "Unknown command. Use 'wiw help' for a list of available commands."
+}$$ 

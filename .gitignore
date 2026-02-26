@@ -1,0 +1,7 @@
+.glupe_build.cache
+glupe_cache/
+.glupe.lock
+glupe.log
+*.exe
+config.json
+usage.txt
